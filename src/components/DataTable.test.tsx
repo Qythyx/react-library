@@ -848,6 +848,54 @@ describe('DataTable', () => {
 			expect(onRowClick).toHaveBeenCalledWith(mockRows[2]);
 		});
 
+		it('should highlight rows on hover only when they can be clicked', () => {
+			render(
+				<DataTable<TestRow>
+					columns={mockColumns}
+					getRowKey={getRowKey}
+					i18n={i18n}
+					onLoad={onLoad}
+					persistenceKey="test"
+					rows={mockRows}
+					totalCount={3}
+				/>,
+			);
+
+			getBodyRows().forEach(row => {
+				expect(row).not.toHaveClass('MuiTableRow-hover');
+				expect(row).not.toHaveAttribute('tabindex');
+			});
+		});
+
+		it('should treat only the rows isRowClickable accepts as clickable', async () => {
+			const user = userEvent.setup();
+			const onRowClick = jest.fn();
+			render(
+				<DataTable<TestRow>
+					columns={mockColumns}
+					getRowKey={getRowKey}
+					i18n={i18n}
+					isRowClickable={row => row.name !== 'Jane Smith'}
+					onLoad={onLoad}
+					onRowClick={onRowClick}
+					persistenceKey="test"
+					rows={mockRows}
+					totalCount={3}
+				/>,
+			);
+
+			await user.click(screen.getByText('Jane Smith'));
+			await user.click(screen.getByText('John Doe'));
+
+			expect(onRowClick).toHaveBeenCalledTimes(1);
+			expect(onRowClick).toHaveBeenCalledWith(mockRows[0]);
+			const [john, jane] = getBodyRows();
+			expect(john).toHaveClass('MuiTableRow-hover');
+			expect(john).toHaveAttribute('tabindex', '0');
+			expect(jane).not.toHaveClass('MuiTableRow-hover');
+			expect(jane).not.toHaveAttribute('tabindex');
+		});
+
 		it('should leave keys pressed in a control inside a row to that control', async () => {
 			const user = userEvent.setup();
 			const onRowClick = jest.fn();

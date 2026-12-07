@@ -124,6 +124,11 @@ interface BaseDataTableProps<T, TSortKey extends string> {
 	 */
 	isLoading?: boolean;
 	/**
+	 * Tells which rows `onRowClick` applies to; every row when absent. Only those rows highlight on hover, show the
+	 * pointer and take focus.
+	 */
+	isRowClickable?: (row: T) => boolean;
+	/**
 	 * How long, in milliseconds, loading must last before the loading indicator shows, and how long the
 	 * indicator stays after loading ends; 200 by default.
 	 */
@@ -135,7 +140,7 @@ interface BaseDataTableProps<T, TSortKey extends string> {
 	 * loads on every render.
 	 */
 	onLoad: (params: LoadParams<TSortKey>) => void;
-	/** Called with the row the user clicked, or pressed Enter or Space on. */
+	/** Called with the row the user clicked, or pressed Enter or Space on. Rows highlight on hover only when given. */
 	onRowClick?: (row: T) => void;
 	/**
 	 * Identifies the table's page size, show-all choice and sort order in local storage, so it must differ
@@ -230,6 +235,7 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 	i18n,
 	initialPageSize = 20,
 	isLoading = false,
+	isRowClickable,
 	loadingIndicatorDelay = 200,
 	onLoad,
 	onRowClick,
@@ -394,16 +400,17 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 		const renderRow = (row: T): React.ReactElement => {
 			const rowKey = getRowKey(row);
 			const isHighlighted = highlightedRowKeys?.includes(rowKey) ?? false;
+			const handleClick = onRowClick && (isRowClickable?.(row) ?? true) ? (): void => onRowClick(row) : undefined;
 			return (
 				<TableRow
 					aria-selected={isHighlighted || undefined}
-					hover
+					hover={handleClick !== undefined}
 					key={rowKey}
-					onClick={onRowClick ? (): void => onRowClick(row) : undefined}
-					onKeyDown={onRowClick ? enterOrSpaceHandler(() => onRowClick(row)) : undefined}
+					onClick={handleClick}
+					onKeyDown={handleClick && enterOrSpaceHandler(handleClick)}
 					selected={isHighlighted}
-					sx={{ cursor: onRowClick ? 'pointer' : 'default' }}
-					tabIndex={onRowClick ? 0 : undefined}
+					sx={{ cursor: handleClick ? 'pointer' : 'default' }}
+					tabIndex={handleClick ? 0 : undefined}
 				>
 					{columns.map(col => (
 						<TableCell align={col.align} key={col.key} sx={{ height: '1px', ...getColumnStyles(col.size) }}>
@@ -438,7 +445,7 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 			content = rows.map(renderRow);
 		}
 		return <TableBody>{content}</TableBody>;
-	}, [columns, emptyMessage, getRowKey, groups, highlightedRowKeys, onRowClick, rows, t]);
+	}, [columns, emptyMessage, getRowKey, groups, highlightedRowKeys, isRowClickable, onRowClick, rows, t]);
 
 	return (
 		<Box

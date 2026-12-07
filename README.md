@@ -31,12 +31,13 @@ A reusable React component and hooks library built with TypeScript, Material-UI,
 
 `DataTable` takes your records as `rows` and asks each column how to render its cell. It identifies
 each row by the key `getRowKey` returns, and uses that key for the row's React key and for
-`highlightedRowKeys`. `onRowClick` receives the row itself. Sorting and paging stay with you: the
-table reports them to `onLoad`, and you pass back the page of rows to show. When `totalCount`
-shrinks and leaves the current page past the end, the table moves to the page the user typed if it
-exists, otherwise to the last page, and reports that to `onLoad`, so you don't need to clamp the
-page yourself. It waits while `isLoading` is true, so keep `isLoading` true until `totalCount`
-describes the rows being loaded.
+`highlightedRowKeys`. `onRowClick` receives the row itself, and `isRowClickable` limits it to the
+rows it accepts; only clickable rows highlight on hover. Sorting and paging stay with you: the table
+reports them to `onLoad`, and you pass back the page of rows to show. When `totalCount` shrinks and
+leaves the current page past the end, the table moves to the page the user typed if it exists,
+otherwise to the last page, and reports that to `onLoad`, so you don't need to clamp the page
+yourself. It waits while `isLoading` is true, so keep `isLoading` true until `totalCount` describes
+the rows being loaded.
 
 ```tsx
 type OfferSortKey = 'Begins' | 'ProductName';
