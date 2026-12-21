@@ -296,10 +296,15 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 		}
 	}
 
+	// Only a typed page needs the timer. A page set by a button or by the clamp is already current, and a timer that set
+	// it again could, when the clamp renders in a transition, be applied after the clamp and undo it.
 	useEffect(() => {
-		const timer = setTimeout(() => setCurrentPage(requestedPage), inputDebounceDelay);
-		return (): void => clearTimeout(timer);
-	}, [requestedPage]);
+		if (requestedPage !== currentPage) {
+			const timer = setTimeout(() => setCurrentPage(requestedPage), inputDebounceDelay);
+			return (): void => clearTimeout(timer);
+		}
+		return undefined;
+	}, [currentPage, requestedPage]);
 	useEffect(
 		() =>
 			onLoad({
