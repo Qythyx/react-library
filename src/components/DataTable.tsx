@@ -15,7 +15,10 @@ import {
 	Typography,
 } from '@mui/material';
 import { i18n, TFunction } from 'i18next';
-import { KeyboardArrowDown, KeyboardArrowUp, NavigateBefore, NavigateNext } from '@mui/icons-material';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { loadTranslations } from '../utils/loadTranslations.js';
@@ -345,7 +348,7 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 			if (!column.isSortable || sortBy !== column.key) {
 				return null;
 			}
-			return sortAscending ? <KeyboardArrowUp /> : <KeyboardArrowDown />;
+			return sortAscending ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />;
 		},
 		[sortBy, sortAscending],
 	);
@@ -514,7 +517,7 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 									onClick={(): void => goToPage(requestedPage - 1)}
 									size="small"
 								>
-									<NavigateBefore />
+									<NavigateBeforeIcon />
 								</IconButton>
 								<NumberField
 									onChange={page => setRequestedPage(Math.max(1, page))}
@@ -541,7 +544,7 @@ const DataTableComponent = <T extends object, TSortKey extends string = StringKe
 									onClick={(): void => goToPage(requestedPage + 1)}
 									size="small"
 								>
-									<NavigateNext />
+									<NavigateNextIcon />
 								</IconButton>
 							</>
 						)}

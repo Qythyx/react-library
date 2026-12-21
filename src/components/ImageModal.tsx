@@ -1,5 +1,5 @@
+import CloseIcon from '@mui/icons-material/Close';
 import { IconButton, Modal } from '@mui/material';
-import * as Icons from '@mui/icons-material';
 import React from 'react';
 
 interface ImageModalProps {
@@ -52,7 +52,7 @@ export function ImageModal({ imageUrl, isOpen, onClose }: ImageModalProps): Reac
 						top: 8,
 					}}
 				>
-					<Icons.Close />
+					<CloseIcon />
 				</IconButton>
 				{imageUrl && (
 					<img
