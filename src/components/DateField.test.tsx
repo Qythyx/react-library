@@ -1,7 +1,8 @@
+import React, { useState } from 'react';
 import { userEvent } from '@testing-library/user-event';
 
 import { DateField } from './DateField.js';
-import { render, screen } from '../test-utils/testUtils.js';
+import { fireEvent, render, screen } from '../test-utils/testUtils.js';
 
 describe('DateField', () => {
 	it('should render date input when dateOnly is true', () => {
@@ -267,5 +268,24 @@ describe('DateField', () => {
 		expect(onValid).toHaveBeenCalled();
 		const [lastCall] = onValid.mock.calls[onValid.mock.calls.length - 1];
 		expect(lastCall).toBe('2024-01-15T00:00:00.000Z');
+	});
+
+	it.each([
+		{ dateOnly: false, time: 'T09:30' },
+		{ dateOnly: true, time: '' },
+	])('should keep each year on the way to a typed one when dateOnly is $dateOnly', ({ dateOnly, time }) => {
+		const ControlledDateField = (): React.ReactElement => {
+			const [value, setValue] = useState<string | undefined>('2026-12-24T00:30:00.000Z');
+			return <DateField dateOnly={dateOnly} onChange={setValue} timeZone="Asia/Tokyo" value={value} />;
+		};
+		const { container } = render(<ControlledDateField />);
+		const input = container.querySelector('input') as HTMLInputElement;
+
+		// A browser reports the year after each digit typed.
+		for (const year of ['0002', '0020', '0202', '2027']) {
+			const typed = `${year}-12-24${time}`;
+			fireEvent.change(input, { target: { value: typed } });
+			expect(input.value).toBe(typed);
+		}
 	});
 });

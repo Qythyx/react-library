@@ -63,6 +63,18 @@ interface ZonedParts {
 }
 
 /**
+ * The UTC instant of the given calendar/clock fields. Unlike `Date.UTC`, it doesn't read years 0-99
+ * as 1900-1999: a browser reports the year 0002 once the first digit of 2027 is typed.
+ * @param parts - The fields to combine
+ * @returns The instant in milliseconds since the epoch
+ */
+const utcMs = (parts: ZonedParts): number => {
+	const date = new Date(0);
+	date.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+	return date.setUTCHours(parts.hour, parts.minute, parts.second);
+};
+
+/**
  * Break an instant into its calendar/clock fields as seen in `timeZone`.
  * @param date - The instant to decompose
  * @param timeZone - The IANA time zone to read the fields in
@@ -89,10 +101,7 @@ const getZonedParts = (date: Date, timeZone: string): ZonedParts => {
  * @param timeZone - An IANA time zone identifier (e.g. 'Asia/Tokyo')
  * @returns The offset in milliseconds
  */
-const zoneOffsetMs = (date: Date, timeZone: string): number => {
-	const { day, hour, minute, month, second, year } = getZonedParts(date, timeZone);
-	return Date.UTC(year, month - 1, day, hour, minute, second) - date.getTime();
-};
+const zoneOffsetMs = (date: Date, timeZone: string): number => utcMs(getZonedParts(date, timeZone)) - date.getTime();
 
 /**
  * Render a UTC ISO instant as the wall-clock string for `timeZone`: 'YYYY-MM-DD' when dateOnly,
@@ -111,8 +120,8 @@ const toZonedWallClock = (dateStr: string | undefined, dateOnly: boolean, timeZo
 		return '';
 	}
 	const { day, hour, minute, month, year } = getZonedParts(date, timeZone);
-	const pad = (n: number): string => String(n).padStart(2, '0');
-	const wallDay = `${year}-${pad(month)}-${pad(day)}`;
+	const pad = (n: number, length = 2): string => String(n).padStart(length, '0');
+	const wallDay = `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
 	return dateOnly ? wallDay : `${wallDay}T${pad(hour)}:${pad(minute)}`;
 };
 
@@ -145,7 +154,7 @@ const zonedWallClockToIso = (wallClock: string, timeZone: string): string | unde
 		// Treat the entered components as if they were UTC, then correct by the zone's offset. The
 		// offset is sampled a second time at the corrected instant because it can differ from the naive
 		// guess across a DST transition (the guess and the true instant fall on opposite sides).
-		const asIfUtc = Date.UTC(year, month - 1, day, hour, minute);
+		const asIfUtc = utcMs({ day, hour, minute, month, second: 0, year });
 		const guessOffset = zoneOffsetMs(new Date(asIfUtc), timeZone);
 		const offset = zoneOffsetMs(new Date(asIfUtc - guessOffset), timeZone);
 		const asStr = new Date(asIfUtc - offset).toISOString();
